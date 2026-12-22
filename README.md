@@ -2,6 +2,8 @@
 
 # 羁吧 · Sigema Harness
 
+**简体中文** | [English](README_EN.md)
+
 **一个足够抽象的开源智能体运行框架。**
 
 ## 简介
