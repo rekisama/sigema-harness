@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/jiba.gif" alt="羁吧" width="660"></p>
+
 # 羁吧 · Sigema Harness
 
 **一个足够抽象的开源智能体运行框架。**
@@ -84,6 +86,8 @@
 如果你觉得这个项目太抽象，欢迎提交 Issue。
 
 如果你觉得还不够，欢迎提交 Pull Request。
+
+<p align="center"><img src="assets/hearts.gif" alt="" width="510"></p>
 
 ## 致谢
 
