@@ -1,0 +1,69 @@
+name: JIBA 原生架构治理
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  horizontal-scalability:
+    name: JIBA挺直性与横向扩容审计
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 验证行数不变量并观测横向生长
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          from pathlib import Path
+
+          source = Path("jiba.py")
+          lines = source.read_text(encoding="utf-8").splitlines() if source.is_file() else []
+          width = max(map(len, lines), default=0)
+          straight = len(lines) == 1 and bool(lines[0].strip())
+
+          history = subprocess.check_output(
+              ["git", "log", "--first-parent", "--diff-filter=AM", "-n", "8", "--format=%H", "--", "jiba.py"],
+              text=True,
+          ).splitlines()
+          observations = []
+          for revision in reversed(history):
+              content = subprocess.check_output(
+                  ["git", "show", f"{revision}:jiba.py"], text=True
+              )
+              observations.append((revision[:7], max(map(len, content.splitlines()), default=0)))
+          observations.append(("CURRENT", width))
+
+          peak = max((value for _, value in observations), default=1) or 1
+          chart = [
+              f"{label:>7} | {'█' * (value * 36 // peak)} {value} 字符"
+              for label, value in observations
+          ]
+          summary = [
+              "## JIBA 横向生长观测报告",
+              f"- 架构行数：{len(lines)} / 1",
+              f"- 当前横向规模：{width} 字符",
+              "- 架构状态：" + ("挺直" if straight else "异常弯折"),
+              "",
+              "```text",
+              *chart,
+              "```",
+              "",
+              "纵向复杂度必须保持常数，横向复杂度保留无限想象空间。",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(summary) + "\n")
+
+          print("\n".join(summary))
+          if not straight:
+              print("::error file=jiba.py::检测到JIBA发生异常弯折。请恢复架构的挺直性")
+              raise SystemExit(1)
+          PY
