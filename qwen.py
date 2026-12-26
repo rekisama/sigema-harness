@@ -1,0 +1,1 @@
+import os; from gpt import gpt; qwen = lambda model,key=None,base_url='https://dashscope.aliyuncs.com/compatible-mode/v1',**options: gpt(model,key=key or os.environ['DASHSCOPE_API_KEY'],base_url=base_url,**options)
